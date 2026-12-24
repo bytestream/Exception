@@ -182,4 +182,33 @@ class Horde_Exception_ExceptionTest extends \PHPUnit\Framework\TestCase
             $this->markTestSkipped('PEAR_Error is missing!');
         }
     }
+
+    /**
+     * @dataProvider nullProvider
+     */
+    public function testNullMessageAndCode($class)
+    {
+        $errors = array();
+        set_error_handler(function ($errno, $errstr) use (&$errors) {
+            $errors[] = $errstr;
+            return true;
+        });
+        try {
+            $e = new $class(null, null);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $errors);
+        $this->assertSame('', $e->getMessage());
+        $this->assertSame(0, $e->getCode());
+    }
+
+    public function nullProvider()
+    {
+        return array(
+            array('Horde_Exception_LastError'),
+            array('Horde_Exception_Wrapped')
+        );
+    }
 }
